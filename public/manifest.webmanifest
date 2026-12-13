@@ -1,0 +1,14 @@
+{
+  "name": "Lola Post",
+  "short_name": "Lola Post",
+  "description": "Write once, schedule and publish to all your social accounts.",
+  "start_url": "/#compose",
+  "display": "standalone",
+  "background_color": "#0b0d12",
+  "theme_color": "#0b0d12",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

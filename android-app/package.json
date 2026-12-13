@@ -1,0 +1,16 @@
+{
+  "name": "lola-post-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Android (APK) wrapper for Lola Post - opens your online Lola Post server in a native app.",
+  "scripts": {
+    "prepare-apk": "node prepare.mjs && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.0.0"
+  }
+}

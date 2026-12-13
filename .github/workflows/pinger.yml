@@ -1,0 +1,33 @@
+# Wakes Lola Post every 5 minutes and makes it publish anything that is due.
+# Needed on free hosts that sleep when idle (Render free). Free for public repos.
+# Repo secrets needed: LOLA_URL (e.g. https://lola-post.onrender.com) and CRON_KEY (same value as on the server).
+name: Lola Post pinger
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+    - cron: '17 3 1 * *' # monthly: tiny commit so GitHub never pauses this schedule for inactivity
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Wake server and publish due posts
+        run: |
+          for i in 1 2 3; do
+            if curl -fsS --max-time 60 "${{ secrets.LOLA_URL }}/api/tick?key=${{ secrets.CRON_KEY }}"; then exit 0; fi
+            echo "retrying in 20s (server may be waking up)"; sleep 20
+          done
+          exit 1
+  keepalive:
+    if: github.event.schedule == '17 3 1 * *'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name "lola-post-bot"
+          git config user.email "lola-post-bot@users.noreply.github.com"
+          git commit --allow-empty -m "keepalive"
+          git push

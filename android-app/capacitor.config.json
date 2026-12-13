@@ -1,0 +1,32 @@
+{
+  "appId": "com.saleh.lolapost",
+  "appName": "Lola Post",
+  "webDir": "shell",
+  "backgroundColor": "#0b0d12",
+  "android": {
+    "backgroundColor": "#0b0d12",
+    "appendUserAgent": "LolaPostApp"
+  },
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "*.onrender.com",
+      "x.com",
+      "twitter.com",
+      "api.x.com",
+      "api.twitter.com",
+      "www.linkedin.com",
+      "linkedin.com",
+      "www.facebook.com",
+      "m.facebook.com",
+      "facebook.com",
+      "www.instagram.com",
+      "instagram.com",
+      "api.instagram.com",
+      "threads.net",
+      "www.threads.net",
+      "threads.com",
+      "www.threads.com"
+    ]
+  }
+}

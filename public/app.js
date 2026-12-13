@@ -563,8 +563,10 @@ function renderSettings() {
     <div class="card"><h2>Redirect URLs for developer apps</h2>
       <p class="muted" style="margin-top:0">Paste these into each platform's developer app as the “redirect / callback URL”.</p>
       <div class="kv">${oauth.map((p) => `<span>${badge(p.id)} ${esc(p.name)} ${p.configured ? '✓' : ''}</span><span><code>${esc(st.baseUrl)}/oauth/${p.id}/callback</code></span>`).join('')}</div></div>
-    <div class="card"><h2>Install on your phone</h2>
-      <p class="muted" style="margin:0">Open this address in Chrome on Android → menu ⋮ → <b>Add to Home screen / Install app</b>. Lola Post then opens like a normal app.</p></div>`;
+    <div class="card"><h2>Phone app</h2>
+      ${/LolaPostApp/.test(navigator.userAgent)
+        ? '<p class="muted" style="margin-top:0">You are using the Lola Post Android app.</p><a class="btn" href="https://localhost/?change=1">Change server address</a>'
+        : '<p class="muted" style="margin:0">Download <b>LolaPost.apk</b> from the GitHub repo’s Releases page, or open this address in Chrome on Android → ⋮ → <b>Install app</b>.</p>'}</div>`;
   $('#logout').onclick = async () => { await api('/api/logout', { method: 'POST' }); showLogin(); };
 }
 

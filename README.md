@@ -104,6 +104,15 @@ Your instance → Preferences → Development → New application (scopes `write
 ### Not included: TikTok
 TikTok's posting API needs a company app audit; until approved, posts can only be private. It can be added later the same way.
 
+## 4. Android app (APK)
+
+Every push to `android-app/` (or Actions → **Build Android APK** → Run workflow) builds **LolaPost.apk** and puts it on the repo's **Releases** page, the same way as Director Jobs.
+Latest version, always: `https://github.com/1324Sa/Lola-Post/releases/latest/download/LolaPost.apk`
+
+- The APK opens your online Lola Post server. If the `LOLA_URL` secret is set (the same one the pinger uses), the address is built in; otherwise the app asks for it on first launch. You can change it later in Settings → Phone app.
+- Connect **YouTube** from a normal browser (computer or Chrome), not inside the APK: Google blocks sign-in inside apps. The other networks can be connected from the app or the browser, and once an account is connected it works everywhere.
+- Optional: add `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEYSTORE_ALIAS` secrets (the same as Director Jobs) so new versions install over the old one without uninstalling.
+
 ---
 
 ## How it works (for developers)
@@ -115,6 +124,7 @@ lib/store.js            JSON database + media folder, optional GitHub sync
 lib/crypto.js           AES-256-GCM for tokens, HMAC sessions, PKCE
 lib/platforms/*.js      one file per network: connect, refresh, validate, publish
 public/                 the web app (plain HTML/CSS/JS, installable PWA)
+android-app/            Capacitor Android wrapper -> LolaPost.apk (built by .github/workflows/android-apk.yml)
 .github/workflows/pinger.yml   wakes the server every 5 min
 ```
 Each platform module exports `authUrl / callback` (OAuth) or `connect` (token), plus `validate`, `publish` and optional `refresh`, so adding a network means adding one file and listing it in `lib/platforms/index.js`.

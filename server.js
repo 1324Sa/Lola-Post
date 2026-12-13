@@ -49,7 +49,7 @@ app.post('/api/logout', (req, res) => { res.setHeader('Set-Cookie', `${COOKIE}=;
 app.get('/api/me', (req, res) => res.json({ authed: authed(req), passwordRequired: !!config.APP_PASSWORD }));
 
 // ---------------- public endpoints ----------------
-app.get('/healthz', (req, res) => res.json({ ok: true }));
+app.get('/healthz', (req, res) => { res.set('Access-Control-Allow-Origin', '*'); res.json({ ok: true }); }); // the Android app checks this
 // Called by the GitHub Actions workflow every few minutes: keeps a free host awake and fires due posts
 app.get('/api/tick', async (req, res) => {
   if (!config.CRON_KEY || req.query.key !== config.CRON_KEY) return res.status(403).json({ error: 'bad key' });

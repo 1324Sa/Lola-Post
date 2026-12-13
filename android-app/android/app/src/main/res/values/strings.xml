@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Lola Post</string>
+    <string name="title_activity_main">Lola Post</string>
+    <string name="package_name">com.saleh.lolapost</string>
+    <string name="custom_url_scheme">com.saleh.lolapost</string>
+</resources>

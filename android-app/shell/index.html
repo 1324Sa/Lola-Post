@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Lola Post</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b0d12; color: #e8ebf2; font-family: system-ui, -apple-system, Roboto, sans-serif; }
+    .wrap { min-height: 100%; display: grid; place-items: center; padding: 24px; box-sizing: border-box; }
+    .card { width: min(380px, 100%); text-align: center; display: grid; gap: 14px; }
+    .mark { width: 64px; height: 64px; margin: 0 auto; border-radius: 18px; display: grid; place-items: center; font-weight: 800; font-size: 28px; color: #fff;
+      background: linear-gradient(135deg, #7c5cff, #22d3ee); box-shadow: 0 8px 28px #7c5cff55; }
+    h1 { margin: 0; font-size: 1.5rem; } h1 b { color: #a78bfa; }
+    p { margin: 0; color: #8a93a6; font-size: .92rem; line-height: 1.5; }
+    input { width: 100%; box-sizing: border-box; background: #0e1118; border: 1px solid #2e3445; color: #e8ebf2; border-radius: 12px; padding: 13px 14px; font: inherit; }
+    button { border: 0; border-radius: 12px; padding: 13px; font: inherit; font-weight: 700; color: #fff; background: linear-gradient(135deg, #7c5cff, #5b8cff); }
+    .err { color: #fca5a5; min-height: 1.2em; font-size: .88rem; }
+    .spin { width: 28px; height: 28px; margin: 6px auto; border: 3px solid #2e3445; border-top-color: #7c5cff; border-radius: 50%; animation: s 1s linear infinite; }
+    @keyframes s { to { transform: rotate(360deg); } }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="mark">L</div>
+      <h1>Lola <b>Post</b></h1>
+      <div id="loading"><div class="spin"></div><p id="msg">Connecting to your Lola Post…</p><p style="margin-top:8px">The free server can take up to a minute to wake up.</p></div>
+      <form id="setup" class="hidden" style="display:grid;gap:12px">
+        <p>Enter the address of your Lola Post server (from Render).</p>
+        <input id="url" type="url" inputmode="url" placeholder="https://lola-post.onrender.com" required />
+        <button type="submit">Open Lola Post</button>
+        <div class="err" id="err"></div>
+      </form>
+      <p><a href="#" id="change" style="color:#22d3ee;font-size:.85rem" class="hidden">Change server address</a></p>
+    </div>
+  </div>
+  <script src="config.js"></script>
+  <script>
+    const KEY = 'lola.serverUrl';
+    const get = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+    const set = (v) => { try { localStorage.setItem(KEY, v); } catch {} };
+    const clean = (u) => { u = (u || '').trim().replace(/\/+$/, ''); if (u && !/^https?:\/\//.test(u)) u = 'https://' + u; return u; };
+    const $ = (id) => document.getElementById(id);
+
+    function showSetup(msg) {
+      $('loading').classList.add('hidden'); $('setup').classList.remove('hidden'); $('change').classList.add('hidden');
+      $('url').value = get() || window.LOLA_DEFAULT_URL || ''; $('err').textContent = msg || '';
+    }
+    async function open(url) {
+      $('loading').classList.remove('hidden'); $('setup').classList.add('hidden'); $('change').classList.remove('hidden');
+      // wait for the server to answer (it may be asleep), then go
+      for (let i = 0; i < 12; i++) {
+        try {
+          const r = await fetch(url + '/healthz', { cache: 'no-store' });
+          if (r.ok) { location.replace(url + '/#compose'); return; }
+        } catch {
+          // older servers without CORS: an opaque answer still proves the server is up
+          try { await fetch(url + '/healthz', { cache: 'no-store', mode: 'no-cors' }); location.replace(url + '/#compose'); return; } catch {}
+        }
+        $('msg').textContent = 'Waking up the server… (' + (i + 1) + ')';
+        await new Promise((r) => setTimeout(r, 5000));
+      }
+      showSetup('Could not reach ' + url + '. Check the address and your internet.');
+    }
+    $('setup').addEventListener('submit', (e) => { e.preventDefault(); const u = clean($('url').value); set(u); open(u); });
+    $('change').addEventListener('click', (e) => { e.preventDefault(); showSetup(); });
+
+    const start = clean(get() || window.LOLA_DEFAULT_URL);
+    if (new URLSearchParams(location.search).has('change') || !start) showSetup(); else open(start);
+  </script>
+</body>
+</html>

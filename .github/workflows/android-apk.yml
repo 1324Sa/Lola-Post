@@ -1,0 +1,89 @@
+# Builds LolaPost.apk and publishes it on the repo's Releases page.
+# Same setup as Director Jobs. Optional secrets: LOLA_URL (your server address, baked into the app),
+# KEYSTORE_BASE64 / KEYSTORE_PASSWORD / KEYSTORE_ALIAS (fixed signing key so updates install over the old app).
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+    paths: ["android-app/**", ".github/workflows/android-apk.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: android-app/package-lock.json
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Prepare app and copy it into Android
+        env:
+          LOLA_URL: ${{ secrets.LOLA_URL || vars.LOLA_URL }}
+        run: |
+          npm ci
+          npm run prepare-apk
+
+      - name: Prepare signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          KS="$RUNNER_TEMP/release.jks"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$KS"
+            PW="$KEYSTORE_PASSWORD"
+          else
+            echo "::warning::No KEYSTORE_BASE64 secret set - using a one-time key for this build."
+            PW="$(openssl rand -hex 16)"
+            keytool -genkeypair -keystore "$KS" -alias app -keyalg RSA -keysize 2048 -validity 36500 \
+              -storepass "$PW" -keypass "$PW" -dname "CN=Lola Post"
+          fi
+          echo "::add-mask::$PW"
+          {
+            echo "SIGNING_KEYSTORE_FILE=$KS"
+            echo "SIGNING_STORE_PASSWORD=$PW"
+            echo "SIGNING_KEY_PASSWORD=$PW"
+            echo "SIGNING_KEY_ALIAS=${{ secrets.KEYSTORE_ALIAS || 'app' }}"
+          } >> "$GITHUB_ENV"
+
+      - name: Build APK
+        working-directory: android-app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk ../../LolaPost.apk
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: LolaPost-apk
+          path: LolaPost.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Lola Post 1.0.${{ github.run_number }}
+          body: |
+            Open on your Android phone and tap **LolaPost.apk** to install.
+            The app opens your online Lola Post server, so new features arrive without reinstalling.
+            Latest version, always: https://github.com/${{ github.repository }}/releases/latest/download/LolaPost.apk
+          files: LolaPost.apk
+          make_latest: true

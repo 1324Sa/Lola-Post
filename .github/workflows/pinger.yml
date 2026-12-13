@@ -15,7 +15,10 @@ jobs:
     timeout-minutes: 3
     steps:
       - name: Wake server and publish due posts
+        env:
+          LOLA_URL: ${{ secrets.LOLA_URL }}
         run: |
+          if [ -z "$LOLA_URL" ]; then echo "LOLA_URL secret not set yet - skipping."; exit 0; fi
           for i in 1 2 3; do
             if curl -fsS --max-time 60 "${{ secrets.LOLA_URL }}/api/tick?key=${{ secrets.CRON_KEY }}"; then exit 0; fi
             echo "retrying in 20s (server may be waking up)"; sleep 20
